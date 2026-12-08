@@ -13,13 +13,18 @@ import {
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { getFirebase } from "./firebase";
-import {
-  createDemoReport,
-  getDemoReport,
-  listDemoReports,
-  resolveDemoReport,
-} from "./mock-store";
 import type { AppUser, ReportFormInput, SafetyReport } from "./types";
+
+function requireFirebase() {
+  return getFirebase().then((fb) => {
+    if (fb.demo || !fb.db || !fb.auth) {
+      throw new Error(
+        "Firebase is not configured. Add the Firebase secrets and republish.",
+      );
+    }
+    return fb;
+  });
+}
 
 function mapDoc(
   id: string,
@@ -65,8 +70,7 @@ async function nextFirebaseReportNumber(db: Firestore): Promise<string> {
 }
 
 export async function listReports(): Promise<SafetyReport[]> {
-  const fb = await getFirebase();
-  if (fb.demo) return listDemoReports();
+  const fb = await requireFirebase();
 
   const q = query(collection(fb.db, "reports"), orderBy("createdAt", "desc"));
   const snap = await getDocs(q);
@@ -74,8 +78,7 @@ export async function listReports(): Promise<SafetyReport[]> {
 }
 
 export async function getReport(id: string): Promise<SafetyReport | null> {
-  const fb = await getFirebase();
-  if (fb.demo) return getDemoReport(id);
+  const fb = await requireFirebase();
 
   const snap = await getDoc(doc(fb.db, "reports", id));
   if (!snap.exists()) return null;
@@ -90,8 +93,7 @@ export async function submitReport(
     throw new Error("Please confirm the accuracy checkbox before submitting.");
   }
 
-  const fb = await getFirebase();
-  if (fb.demo) return createDemoReport(input, user);
+  const fb = await requireFirebase();
 
   const reportNumber = await nextFirebaseReportNumber(fb.db);
   let photoUrl: string | null = null;
@@ -143,8 +145,7 @@ export async function submitReport(
 export async function markReportResolved(
   id: string,
 ): Promise<SafetyReport | null> {
-  const fb = await getFirebase();
-  if (fb.demo) return resolveDemoReport(id);
+  const fb = await requireFirebase();
 
   const reportRef = doc(fb.db, "reports", id);
   await updateDoc(reportRef, { resolved: true });
