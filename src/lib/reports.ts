@@ -8,7 +8,6 @@ import {
   query,
   serverTimestamp,
   updateDoc,
-  type Firestore,
   type Timestamp,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
@@ -56,17 +55,12 @@ function mapDoc(
   };
 }
 
-async function nextFirebaseReportNumber(db: Firestore): Promise<string> {
+function nextFirebaseReportNumber(): string {
+  // Do not list existing reports here — operators/admins may lack list permission
+  // at create time. Use a time-based ID instead.
   const year = new Date().getFullYear();
-  const prefix = `HSE-${year}-`;
-  const snap = await getDocs(collection(db, "reports"));
-  const seq = snap.docs
-    .map((d) => String(d.data().reportNumber ?? ""))
-    .filter((n) => n.startsWith(prefix))
-    .map((n) => Number(n.slice(prefix.length)))
-    .filter((n) => !Number.isNaN(n));
-  const next = (seq.length ? Math.max(...seq) : 0) + 1;
-  return `${prefix}${String(next).padStart(4, "0")}`;
+  const stamp = Date.now().toString().slice(-8);
+  return `HSE-${year}-${stamp}`;
 }
 
 export async function listReports(): Promise<SafetyReport[]> {
@@ -95,51 +89,64 @@ export async function submitReport(
 
   const fb = await requireFirebase();
 
-  const reportNumber = await nextFirebaseReportNumber(fb.db);
+  const reportNumber = nextFirebaseReportNumber();
   let photoUrl: string | null = null;
   let photoName: string | null = null;
 
-  if (input.photoFile) {
-    const path = `reports/${user.uid}/${Date.now()}-${input.photoFile.name}`;
-    const storageRef = ref(fb.storage, path);
-    await uploadBytes(storageRef, input.photoFile);
-    photoUrl = await getDownloadURL(storageRef);
-    photoName = input.photoFile.name;
+  try {
+    if (input.photoFile) {
+      const path = `reports/${user.uid}/${Date.now()}-${input.photoFile.name}`;
+      const storageRef = ref(fb.storage, path);
+      await uploadBytes(storageRef, input.photoFile);
+      photoUrl = await getDownloadURL(storageRef);
+      photoName = input.photoFile.name;
+    }
+
+    const payload = {
+      reportNumber,
+      reportType: input.reportType,
+      plantArea: input.plantArea,
+      specificLocation: input.specificLocation.trim(),
+      description: input.description.trim(),
+      immediateAction: input.immediateAction.trim(),
+      operatorName: input.operatorName.trim(),
+      photoUrl,
+      photoName,
+      createdAt: serverTimestamp(),
+      createdByUid: user.uid,
+      createdByEmail: user.email,
+      resolved: false,
+    };
+
+    const docRef = await addDoc(collection(fb.db, "reports"), payload);
+    return {
+      id: docRef.id,
+      reportNumber,
+      reportType: input.reportType,
+      plantArea: input.plantArea,
+      specificLocation: payload.specificLocation,
+      description: payload.description,
+      immediateAction: payload.immediateAction,
+      operatorName: payload.operatorName,
+      photoUrl,
+      photoName,
+      createdAt: new Date().toISOString(),
+      createdByUid: user.uid,
+      createdByEmail: user.email,
+      resolved: false,
+    };
+  } catch (err) {
+    const code =
+      err && typeof err === "object" && "code" in err
+        ? String((err as { code?: string }).code)
+        : "";
+    if (code.includes("permission-denied")) {
+      throw new Error(
+        "Insufficient permission. Deploy the updated firestore.rules in Firebase Console (Firestore → Rules).",
+      );
+    }
+    throw err instanceof Error ? err : new Error("Could not submit report.");
   }
-
-  const payload = {
-    reportNumber,
-    reportType: input.reportType,
-    plantArea: input.plantArea,
-    specificLocation: input.specificLocation.trim(),
-    description: input.description.trim(),
-    immediateAction: input.immediateAction.trim(),
-    operatorName: input.operatorName.trim(),
-    photoUrl,
-    photoName,
-    createdAt: serverTimestamp(),
-    createdByUid: user.uid,
-    createdByEmail: user.email,
-    resolved: false,
-  };
-
-  const docRef = await addDoc(collection(fb.db, "reports"), payload);
-  return {
-    id: docRef.id,
-    reportNumber,
-    reportType: input.reportType,
-    plantArea: input.plantArea,
-    specificLocation: payload.specificLocation,
-    description: payload.description,
-    immediateAction: payload.immediateAction,
-    operatorName: payload.operatorName,
-    photoUrl,
-    photoName,
-    createdAt: new Date().toISOString(),
-    createdByUid: user.uid,
-    createdByEmail: user.email,
-    resolved: false,
-  };
 }
 
 export async function markReportResolved(
