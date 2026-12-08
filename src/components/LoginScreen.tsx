@@ -29,7 +29,7 @@ export function LoginScreen() {
         <p className="brand-mark">Nylene</p>
         <h1>Health &amp; Safety</h1>
         <p className="lede">
-          Sign in with your Firebase email and password. Use the full email
+          Sign in with your Firebase email and password. Use the full email bitch
           from Authentication → Users (for example{" "}
           <code>operator@nylene.com</code>).
         </p>
