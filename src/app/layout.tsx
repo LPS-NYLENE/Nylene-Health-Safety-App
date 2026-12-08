@@ -18,6 +18,14 @@ export const metadata: Metadata = {
   title: "Nylene Health & Safety",
   description:
     "Plant health and safety reporting for operators and administrators.",
+  icons: {
+    icon: [
+      {
+        url: "https://nylene.com/wp-content/uploads/2023/03/NYLENE-LOGO-Web.svg",
+        type: "image/svg+xml",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
