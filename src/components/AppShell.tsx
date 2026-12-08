@@ -15,16 +15,31 @@ export function AppShell() {
   const [tab, setTab] = useState<TabId>("new");
   const [reports, setReports] = useState<SafetyReport[]>([]);
   const [loadingReports, setLoadingReports] = useState(false);
+  const [reportsError, setReportsError] = useState("");
   const [selected, setSelected] = useState<SafetyReport | null>(null);
 
   const refreshReports = useCallback(async () => {
     if (!isAdmin) return;
     setLoadingReports(true);
+    setReportsError("");
     try {
       const next = await listReports();
       setReports(next);
-    } catch {
+    } catch (err) {
       setReports([]);
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? String((err as { code?: string }).code)
+          : "";
+      if (code.includes("permission-denied")) {
+        setReportsError(
+          "Cannot read reports (permission denied). Publish the updated firestore.rules in Firebase Console, and ensure config/settings.adminEmails includes your admin email.",
+        );
+      } else {
+        setReportsError(
+          err instanceof Error ? err.message : "Could not load reports.",
+        );
+      }
     } finally {
       setLoadingReports(false);
     }
@@ -117,6 +132,11 @@ export function AppShell() {
                     Select a report ID to open full details.
                   </p>
                 </div>
+                {reportsError ? (
+                  <p className="form-error" role="alert">
+                    {reportsError}
+                  </p>
+                ) : null}
                 <ReportsList
                   reports={reports}
                   loading={loadingReports}
