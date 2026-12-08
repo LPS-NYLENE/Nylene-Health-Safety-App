@@ -39,6 +39,7 @@ const SAMPLE_REPORTS: SafetyReport[] = [
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
     createdByUid: "demo-operator",
     createdByEmail: "operator@nylene.demo",
+    resolved: false,
   },
   {
     id: "demo-2",
@@ -54,6 +55,7 @@ const SAMPLE_REPORTS: SafetyReport[] = [
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
     createdByUid: "demo-operator",
     createdByEmail: "operator@nylene.demo",
+    resolved: false,
   },
   {
     id: "demo-3",
@@ -70,6 +72,7 @@ const SAMPLE_REPORTS: SafetyReport[] = [
     createdAt: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
     createdByUid: "demo-operator",
     createdByEmail: "operator@nylene.demo",
+    resolved: false,
   },
 ];
 
@@ -85,7 +88,11 @@ function readReports(): SafetyReport[] {
     return [...SAMPLE_REPORTS];
   }
   try {
-    return JSON.parse(raw) as SafetyReport[];
+    const parsed = JSON.parse(raw) as SafetyReport[];
+    return parsed.map((report) => ({
+      ...report,
+      resolved: Boolean(report.resolved),
+    }));
   } catch {
     return [...SAMPLE_REPORTS];
   }
@@ -198,7 +205,21 @@ export async function createDemoReport(
     createdAt: new Date().toISOString(),
     createdByUid: user.uid,
     createdByEmail: user.email,
+    resolved: false,
   };
   writeReports([report, ...reports]);
   return report;
+}
+
+export async function resolveDemoReport(
+  id: string,
+): Promise<SafetyReport | null> {
+  const reports = readReports();
+  const index = reports.findIndex((report) => report.id === id);
+  if (index < 0) return null;
+  const updated: SafetyReport = { ...reports[index]!, resolved: true };
+  const next = [...reports];
+  next[index] = updated;
+  writeReports(next);
+  return updated;
 }

@@ -193,7 +193,8 @@ textarea {
 }
 
 .btn-primary,
-.btn-ghost {
+.btn-ghost,
+.btn-resolved {
   border: none;
   border-radius: var(--radius-pill);
   padding: 12px 20px;
@@ -212,9 +213,46 @@ textarea {
 }
 
 .btn-primary:disabled,
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.btn-resolved:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.btn-resolved {
+  background: #067647;
+  color: #fff;
+}
+
+.btn-resolved:hover:not(:disabled) {
+  background: #05603a;
+  transform: translateY(-1px);
+}
+
+.status-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-pill.is-resolved {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.detail-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.detail-actions {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
 }
 
 .btn-ghost {

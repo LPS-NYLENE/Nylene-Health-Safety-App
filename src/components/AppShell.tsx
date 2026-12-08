@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
-import { listReports } from "../lib/reports";
+import { listReports, markReportResolved } from "../lib/reports";
 import type { SafetyReport } from "../lib/types";
 import { PillTabs, type TabId } from "./PillTabs";
 import { ReportDetail } from "./ReportDetail";
@@ -96,6 +96,18 @@ export function AppShell() {
               <ReportDetail
                 report={selected}
                 onBack={() => setSelected(null)}
+                onResolved={async (report) => {
+                  const updated = await markReportResolved(report.id);
+                  if (!updated) {
+                    throw new Error("Report not found.");
+                  }
+                  setSelected(updated);
+                  setReports((current) =>
+                    current.map((item) =>
+                      item.id === updated.id ? updated : item,
+                    ),
+                  );
+                }}
               />
             ) : (
               <>
