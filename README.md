@@ -11,10 +11,15 @@ Plant health and safety reporting with **Firebase Authentication** (email/passwo
 
 ```bash
 npm install
+cp .env.example .env.local
+# edit .env.local with your Firebase web config values
 npm run dev
 ```
 
-Firebase secrets are injected on the published app. Locally, set the same env vars if you want to sign in against your Firebase project.
+Open **http://localhost:3000** (not firebase.json). The login screen shows which Firebase `projectId` is linked.
+
+**Important:** Firebase keys go in `.env.local`, **not** `firebase.json`.  
+`firebase.json` is only for Firebase CLI (hosting/rules). This Next.js app never reads it.
 
 ## Firebase setup
 

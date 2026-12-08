@@ -21,6 +21,7 @@ interface AuthContextValue {
   user: AppUser | null;
   loading: boolean;
   firebaseReady: boolean;
+  firebaseProjectId: string | null;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -57,6 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [firebaseReady, setFirebaseReady] = useState(false);
+  const [firebaseProjectId, setFirebaseProjectId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let unsub: (() => void) | undefined;
@@ -68,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (demo) {
         setFirebaseReady(false);
+        setFirebaseProjectId(null);
         setUser(null);
         setLoading(false);
         return;
@@ -76,12 +81,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const fb = await getFirebase();
       if (fb.demo || !fb.auth) {
         setFirebaseReady(false);
+        setFirebaseProjectId(null);
         setUser(null);
         setLoading(false);
         return;
       }
 
       setFirebaseReady(true);
+      setFirebaseProjectId(config?.projectId ?? null);
       const adminEmail = getAdminEmail(config);
       unsub = onAuthStateChanged(fb.auth, (fbUser) => {
         if (!fbUser || !fbUser.email) {
@@ -99,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })().catch(() => {
       if (!cancelled) {
         setFirebaseReady(false);
+        setFirebaseProjectId(null);
         setUser(null);
         setLoading(false);
       }
@@ -135,8 +143,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, firebaseReady, signIn, signOut }),
-    [user, loading, firebaseReady, signIn, signOut],
+    () => ({
+      user,
+      loading,
+      firebaseReady,
+      firebaseProjectId,
+      signIn,
+      signOut,
+    }),
+    [user, loading, firebaseReady, firebaseProjectId, signIn, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
