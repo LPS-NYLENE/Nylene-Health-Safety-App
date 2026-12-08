@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import type { SafetyReport } from "../lib/types";
 
 interface ReportDetailProps {
   report: SafetyReport;
   onBack: () => void;
+  onResolved: (report: SafetyReport) => Promise<void> | void;
 }
 
 function formatWhen(iso: string) {
@@ -18,7 +20,23 @@ function formatWhen(iso: string) {
   }
 }
 
-export function ReportDetail({ report, onBack }: ReportDetailProps) {
+export function ReportDetail({ report, onBack, onResolved }: ReportDetailProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleResolve() {
+    if (report.resolved || busy) return;
+    setError("");
+    setBusy(true);
+    try {
+      await onResolved(report);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not mark resolved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <article className="report-detail">
       <button type="button" className="back-link" onClick={onBack}>
@@ -26,7 +44,12 @@ export function ReportDetail({ report, onBack }: ReportDetailProps) {
       </button>
 
       <header className="detail-header">
-        <p className="report-id">{report.reportNumber}</p>
+        <div className="detail-header-top">
+          <p className="report-id">{report.reportNumber}</p>
+          {report.resolved ? (
+            <span className="status-pill is-resolved">Resolved</span>
+          ) : null}
+        </div>
         <h2>{report.reportType}</h2>
         <p className="muted">{formatWhen(report.createdAt)}</p>
       </header>
@@ -67,6 +90,22 @@ export function ReportDetail({ report, onBack }: ReportDetailProps) {
       ) : (
         <p className="muted">No photo attached.</p>
       )}
+
+      <div className="detail-actions">
+        {report.resolved ? (
+          <p className="form-success">This report is marked resolved.</p>
+        ) : (
+          <button
+            type="button"
+            className="btn-resolved"
+            disabled={busy}
+            onClick={() => void handleResolve()}
+          >
+            {busy ? "Saving…" : "Resolved?"}
+          </button>
+        )}
+        {error ? <p className="form-error">{error}</p> : null}
+      </div>
     </article>
   );
 }

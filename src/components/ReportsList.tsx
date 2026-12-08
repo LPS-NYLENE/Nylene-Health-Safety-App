@@ -45,6 +45,9 @@ export function ReportsList({ reports, loading, onSelect }: ReportsListProps) {
             <div className="report-row-top">
               <span className="report-id">{report.reportNumber}</span>
               <span className="report-type">{report.reportType}</span>
+              {report.resolved ? (
+                <span className="status-pill is-resolved">Resolved</span>
+              ) : null}
             </div>
             <div className="report-row-meta">
               <span>{report.plantArea}</span>
