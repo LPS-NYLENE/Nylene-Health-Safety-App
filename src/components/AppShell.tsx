@@ -37,7 +37,7 @@ export function AppShell() {
         );
       } else {
         setReportsError(
-          err instanceof Error ? err.message : "Could not load reports.",
+          err instanceof Error ? err.message : "Could not load reportss.",
         );
       }
     } finally {
