@@ -10,7 +10,7 @@ function Gate() {
   if (loading) {
     return (
       <div className="loading-shell">
-        <p>Loadinggg…</p>
+        <p>Loading…</p>
       </div>
     );
   }
