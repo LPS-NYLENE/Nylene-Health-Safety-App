@@ -28,6 +28,7 @@ export interface SafetyReport {
   createdAt: string;
   createdByUid: string;
   createdByEmail: string;
+  resolved: boolean;
 }
 
 export interface ReportFormInput {

@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   type Firestore,
   type Timestamp,
 } from "firebase/firestore";
@@ -16,6 +17,7 @@ import {
   createDemoReport,
   getDemoReport,
   listDemoReports,
+  resolveDemoReport,
 } from "./mock-store";
 import type { AppUser, ReportFormInput, SafetyReport } from "./types";
 
@@ -45,6 +47,7 @@ function mapDoc(
     createdAt: createdAtIso,
     createdByUid: String(data.createdByUid ?? ""),
     createdByEmail: String(data.createdByEmail ?? ""),
+    resolved: Boolean(data.resolved),
   };
 }
 
@@ -115,6 +118,7 @@ export async function submitReport(
     createdAt: serverTimestamp(),
     createdByUid: user.uid,
     createdByEmail: user.email,
+    resolved: false,
   };
 
   const docRef = await addDoc(collection(fb.db, "reports"), payload);
@@ -132,5 +136,19 @@ export async function submitReport(
     createdAt: new Date().toISOString(),
     createdByUid: user.uid,
     createdByEmail: user.email,
+    resolved: false,
   };
+}
+
+export async function markReportResolved(
+  id: string,
+): Promise<SafetyReport | null> {
+  const fb = await getFirebase();
+  if (fb.demo) return resolveDemoReport(id);
+
+  const reportRef = doc(fb.db, "reports", id);
+  await updateDoc(reportRef, { resolved: true });
+  const snap = await getDoc(reportRef);
+  if (!snap.exists()) return null;
+  return mapDoc(snap.id, snap.data());
 }
