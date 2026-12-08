@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ensureFirebaseEnvFromLocalFile } from "../../../lib/load-local-env";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,8 @@ function present(value: string | undefined) {
 }
 
 export async function GET() {
+  const local = ensureFirebaseEnvFromLocalFile();
+
   const config = {
     apiKey: (process.env.FIREBASE_API_KEY || "").trim(),
     authDomain: (process.env.FIREBASE_AUTH_DOMAIN || "").trim(),
@@ -39,6 +42,12 @@ export async function GET() {
         ),
         FIREBASE_APP_ID: present(process.env.FIREBASE_APP_ID),
         ADMIN_EMAIL: present(process.env.ADMIN_EMAIL),
+      },
+      diagnostics: {
+        cwd: process.cwd(),
+        appRoot: local.root,
+        envFileFound: Boolean(local.envPath && local.loaded),
+        envFilePath: local.envPath,
       },
     },
     {
