@@ -29,8 +29,9 @@ export function LoginScreen() {
         <p className="brand-mark">Nylene</p>
         <h1>Health &amp; Safety</h1>
         <p className="lede">
-          Sign in with your Firebase account to submit hazard reports or review
-          entries as an admin.
+          Sign in with your Firebase email and password. Use the full email
+          address from Authentication → Users (for example{" "}
+          <code>operator@nylene.com</code>).
         </p>
 
         {!firebaseReady ? (
@@ -49,7 +50,7 @@ export function LoginScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="you@nylene.com"
+              placeholder="operator@nylene.com"
               disabled={!firebaseReady || busy}
             />
           </label>
