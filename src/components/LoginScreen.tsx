@@ -47,9 +47,11 @@ export function LoginScreen() {
         )}
 
         <form className="stack-form" onSubmit={onSubmit}>
-          <label>
+          <label htmlFor="login-email">
             <span>Email</span>
             <input
+              id="login-email"
+              name="email"
               type="email"
               autoComplete="username"
               value={email}
@@ -59,9 +61,11 @@ export function LoginScreen() {
               disabled={!firebaseReady || busy}
             />
           </label>
-          <label>
+          <label htmlFor="login-password">
             <span>Password</span>
             <input
+              id="login-password"
+              name="password"
               type="password"
               autoComplete="current-password"
               value={password}
