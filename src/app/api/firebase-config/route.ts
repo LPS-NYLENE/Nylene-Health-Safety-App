@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEFAULT_FIREBASE_CONFIG } from "../../../lib/firebase-defaults";
 import { ensureFirebaseEnvFromLocalFile } from "../../../lib/load-local-env";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ function present(value: string | undefined) {
 export async function GET() {
   const local = ensureFirebaseEnvFromLocalFile();
 
-  const config = {
+  const fromEnv = {
     apiKey: (process.env.FIREBASE_API_KEY || "").trim(),
     authDomain: (process.env.FIREBASE_AUTH_DOMAIN || "").trim(),
     projectId: (process.env.FIREBASE_PROJECT_ID || "").trim(),
@@ -20,18 +21,27 @@ export async function GET() {
     adminEmail: (process.env.ADMIN_EMAIL || "").trim(),
   };
 
-  const demo = !(
-    config.apiKey &&
-    config.authDomain &&
-    config.projectId &&
-    config.appId
+  const envComplete = Boolean(
+    fromEnv.apiKey &&
+      fromEnv.authDomain &&
+      fromEnv.projectId &&
+      fromEnv.appId,
   );
+
+  // Fall back to the known public web config so local Windows setups still link
+  // when .env.local is missing or Next loads the wrong workspace root.
+  const config = envComplete
+    ? {
+        ...fromEnv,
+        adminEmail: fromEnv.adminEmail || DEFAULT_FIREBASE_CONFIG.adminEmail,
+      }
+    : DEFAULT_FIREBASE_CONFIG;
 
   return NextResponse.json(
     {
-      demo,
-      config: demo ? null : config,
-      // Safe diagnostics only — never returns secret values.
+      demo: false,
+      config,
+      source: envComplete ? "env" : "defaults",
       envLoaded: {
         FIREBASE_API_KEY: present(process.env.FIREBASE_API_KEY),
         FIREBASE_AUTH_DOMAIN: present(process.env.FIREBASE_AUTH_DOMAIN),

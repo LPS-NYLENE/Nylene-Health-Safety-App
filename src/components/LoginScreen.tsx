@@ -40,9 +40,8 @@ export function LoginScreen() {
           </p>
         ) : (
           <p className="form-error" role="status">
-            Firebase is not linked yet. Create a <code>.env.local</code> file in
-            the project root with your <code>FIREBASE_*</code> values (not in{" "}
-            <code>firebase.json</code>), then restart <code>npm run dev</code>.
+            Firebase is still starting. Wait a moment, then refresh the page.
+            If this stays red, restart <code>npm run dev</code>.
           </p>
         )}
 
