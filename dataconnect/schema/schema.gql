@@ -1,0 +1,40 @@
+type User @table {
+  fullName: String!
+  email: String!
+  role: String!
+  phoneNumber: String
+  department: String
+}
+
+type Location @table {
+  name: String!
+  address: String!
+  siteManager: User
+}
+
+type Category @table {
+  name: String!
+  severityLevel: Int!
+  description: String
+}
+
+type Report @table {
+  title: String!
+  description: String!
+  status: String!
+  priority: String!
+  createdAt: Timestamp!
+  imageUrl: String
+  resolvedAt: Timestamp
+  reporter: User!
+  location: Location!
+  category: Category
+}
+
+type Comment @table {
+  text: String!
+  createdAt: Timestamp!
+  attachmentUrl: String
+  report: Report!
+  author: User!
+}

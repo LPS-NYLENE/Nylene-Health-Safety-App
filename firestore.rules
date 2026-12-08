@@ -5,15 +5,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Create once in Firebase Console:
+    // Collection "config", document "settings", field adminEmails: ["admin@your-domain.com"]
+    // Use the same address as the ADMIN_EMAIL app secret.
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() == adminEmail().lower();
+        && exists(/databases/$(database)/documents/config/settings)
+        && request.auth.token.email.lower()
+          in get(/databases/$(database)/documents/config/settings).data.adminEmails;
     }
 
-    // Replace with your admin email, or use Firebase custom claims instead.
-    function adminEmail() {
-      return "admin@your-company.com";
+    match /config/settings {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     match /reports/{reportId} {
@@ -28,13 +32,18 @@ service cloud.firestore {
           "operatorName",
           "createdAt",
           "createdByUid",
-          "createdByEmail"
+          "createdByEmail",
+          "resolved"
         ])
         && request.resource.data.createdByUid == request.auth.uid
-        && request.resource.data.createdByEmail == request.auth.token.email;
+        && request.resource.data.createdByEmail == request.auth.token.email
+        && request.resource.data.resolved == false;
 
       allow read: if isAdmin();
-      allow update, delete: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["resolved"])
+        && request.resource.data.resolved == true;
+      allow delete: if false;
     }
   }
 }

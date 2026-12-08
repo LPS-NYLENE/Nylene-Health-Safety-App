@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
-import { listReports } from "../lib/reports";
+import { listReports, markReportResolved } from "../lib/reports";
 import type { SafetyReport } from "../lib/types";
 import { PillTabs, type TabId } from "./PillTabs";
 import { ReportDetail } from "./ReportDetail";
@@ -10,7 +10,7 @@ import { ReportForm } from "./ReportForm";
 import { ReportsList } from "./ReportsList";
 
 export function AppShell() {
-  const { user, signOut, demoMode } = useAuth();
+  const { user, signOut } = useAuth();
   const isAdmin = user?.role === "admin";
   const [tab, setTab] = useState<TabId>("new");
   const [reports, setReports] = useState<SafetyReport[]>([]);
@@ -64,7 +64,7 @@ export function AppShell() {
           <div className="session-chip">
             <div>
               <strong>{user?.email}</strong>
-              <span>{isAdmin ? "Admin" : "Operator"}{demoMode ? " · sample data" : ""}</span>
+              <span>{isAdmin ? "Admin" : "Operator"}</span>
             </div>
             <button type="button" className="btn-ghost compact" onClick={() => void signOut()}>
               Sign out
@@ -96,6 +96,18 @@ export function AppShell() {
               <ReportDetail
                 report={selected}
                 onBack={() => setSelected(null)}
+                onResolved={async (report) => {
+                  const updated = await markReportResolved(report.id);
+                  if (!updated) {
+                    throw new Error("Report not found.");
+                  }
+                  setSelected(updated);
+                  setReports((current) =>
+                    current.map((item) =>
+                      item.id === updated.id ? updated : item,
+                    ),
+                  );
+                }}
               />
             ) : (
               <>

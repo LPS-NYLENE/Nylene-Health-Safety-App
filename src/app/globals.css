@@ -193,7 +193,8 @@ textarea {
 }
 
 .btn-primary,
-.btn-ghost {
+.btn-ghost,
+.btn-resolved {
   border: none;
   border-radius: var(--radius-pill);
   padding: 12px 20px;
@@ -212,9 +213,46 @@ textarea {
 }
 
 .btn-primary:disabled,
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.btn-resolved:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+.btn-resolved {
+  background: #067647;
+  color: #fff;
+}
+
+.btn-resolved:hover:not(:disabled) {
+  background: #05603a;
+  transform: translateY(-1px);
+}
+
+.status-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-pill.is-resolved {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.detail-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.detail-actions {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
 }
 
 .btn-ghost {
@@ -232,12 +270,33 @@ textarea {
   font-size: 0.9rem;
 }
 
+.firebase-status {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #067647;
+  font-size: 0.92rem;
+}
+
+.firebase-status strong {
+  font-family: var(--font-display), Sora, sans-serif;
+}
+
 .form-error,
 .form-success {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 0.92rem;
+}
+
+.login-panel .form-error {
+  margin-top: 16px;
+}
+
+.login-panel code {
+  font-size: 0.9em;
 }
 
 .form-error {
