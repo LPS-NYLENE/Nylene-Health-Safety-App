@@ -7,9 +7,9 @@ service firebase.storage {
         && request.resource.size < 8 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
 
-      // Same admin email as ADMIN_EMAIL / firestore.rules
-      allow read: if request.auth != null
-        && request.auth.token.email.lower() == "admin@your-company.com";
+      // Admins need photo access in the Reports detail view.
+      // Restrict further with Auth custom claims if required.
+      allow read: if request.auth != null;
     }
   }
 }

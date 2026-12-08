@@ -10,7 +10,7 @@ import { ReportForm } from "./ReportForm";
 import { ReportsList } from "./ReportsList";
 
 export function AppShell() {
-  const { user, signOut, demoMode } = useAuth();
+  const { user, signOut } = useAuth();
   const isAdmin = user?.role === "admin";
   const [tab, setTab] = useState<TabId>("new");
   const [reports, setReports] = useState<SafetyReport[]>([]);
@@ -64,7 +64,7 @@ export function AppShell() {
           <div className="session-chip">
             <div>
               <strong>{user?.email}</strong>
-              <span>{isAdmin ? "Admin" : "Operator"}{demoMode ? " · sample data" : ""}</span>
+              <span>{isAdmin ? "Admin" : "Operator"}</span>
             </div>
             <button type="button" className="btn-ghost compact" onClick={() => void signOut()}>
               Sign out

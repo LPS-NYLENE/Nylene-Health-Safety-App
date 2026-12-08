@@ -15,17 +15,12 @@ import {
   signOut as firebaseSignOut,
 } from "firebase/auth";
 import { getAdminEmail, getFirebase, loadFirebaseConfig } from "./firebase";
-import {
-  demoSignIn,
-  demoSignOut,
-  getDemoSession,
-} from "./mock-store";
 import type { AppUser, UserRole } from "./types";
 
 interface AuthContextValue {
   user: AppUser | null;
   loading: boolean;
-  demoMode: boolean;
+  firebaseReady: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -39,10 +34,29 @@ function resolveRole(email: string, adminEmail: string): UserRole {
   return "operator";
 }
 
+function mapAuthError(err: unknown): Error {
+  if (!(err instanceof Error)) {
+    return new Error("Sign-in failed.");
+  }
+  const code = "code" in err ? String((err as { code?: string }).code) : "";
+  if (
+    code === "auth/invalid-credential" ||
+    code === "auth/wrong-password" ||
+    code === "auth/user-not-found" ||
+    code === "auth/invalid-email"
+  ) {
+    return new Error("Invalid email or password.");
+  }
+  if (code === "auth/too-many-requests") {
+    return new Error("Too many attempts. Try again later.");
+  }
+  return new Error(err.message || "Sign-in failed.");
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [demoMode, setDemoMode] = useState(true);
+  const [firebaseReady, setFirebaseReady] = useState(false);
 
   useEffect(() => {
     let unsub: (() => void) | undefined;
@@ -51,22 +65,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const { demo, config } = await loadFirebaseConfig();
       if (cancelled) return;
-      setDemoMode(demo);
 
       if (demo) {
-        setUser(getDemoSession());
+        setFirebaseReady(false);
+        setUser(null);
         setLoading(false);
         return;
       }
 
       const fb = await getFirebase();
       if (fb.demo || !fb.auth) {
-        setDemoMode(true);
-        setUser(getDemoSession());
+        setFirebaseReady(false);
+        setUser(null);
         setLoading(false);
         return;
       }
 
+      setFirebaseReady(true);
       const adminEmail = getAdminEmail(config);
       unsub = onAuthStateChanged(fb.auth, (fbUser) => {
         if (!fbUser || !fbUser.email) {
@@ -83,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     })().catch(() => {
       if (!cancelled) {
-        setDemoMode(true);
-        setUser(getDemoSession());
+        setFirebaseReady(false);
+        setUser(null);
         setLoading(false);
       }
     });
@@ -97,19 +112,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const fb = await getFirebase();
-    if (fb.demo) {
-      const next = await demoSignIn(email, password);
-      setUser(next);
-      return;
+    if (fb.demo || !fb.auth) {
+      throw new Error(
+        "Firebase is not configured. Add the Firebase secrets and republish.",
+      );
     }
 
-    await signInWithEmailAndPassword(fb.auth, email.trim(), password);
+    try {
+      await signInWithEmailAndPassword(fb.auth, email.trim(), password);
+    } catch (err) {
+      throw mapAuthError(err);
+    }
   }, []);
 
   const signOut = useCallback(async () => {
     const fb = await getFirebase();
-    if (fb.demo) {
-      demoSignOut();
+    if (fb.demo || !fb.auth) {
       setUser(null);
       return;
     }
@@ -117,8 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, demoMode, signIn, signOut }),
-    [user, loading, demoMode, signIn, signOut],
+    () => ({ user, loading, firebaseReady, signIn, signOut }),
+    [user, loading, firebaseReady, signIn, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
