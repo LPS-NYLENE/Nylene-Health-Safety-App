@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../lib/auth";
 
 export function LoginScreen() {
-  const { signIn, firebaseReady } = useAuth();
+  const { signIn, firebaseReady, firebaseProjectId } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,16 +30,21 @@ export function LoginScreen() {
         <h1>Health &amp; Safety</h1>
         <p className="lede">
           Sign in with your Firebase email and password. Use the full email
-          address from Authentication → Users (for example{" "}
+          from Authentication → Users (for example{" "}
           <code>operator@nylene.com</code>).
         </p>
 
-        {!firebaseReady ? (
-          <p className="form-error" role="status">
-            Firebase Authentication is not available in this environment yet.
-            Confirm the Firebase secrets are set, then open the published app.
+        {firebaseReady && firebaseProjectId ? (
+          <p className="firebase-status" role="status">
+            Linked to Firebase project: <strong>{firebaseProjectId}</strong>
           </p>
-        ) : null}
+        ) : (
+          <p className="form-error" role="status">
+            Firebase is not linked yet. Create a <code>.env.local</code> file in
+            the project root with your <code>FIREBASE_*</code> values (not in{" "}
+            <code>firebase.json</code>), then restart <code>npm run dev</code>.
+          </p>
+        )}
 
         <form className="stack-form" onSubmit={onSubmit}>
           <label>
