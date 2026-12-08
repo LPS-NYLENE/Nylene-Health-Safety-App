@@ -140,11 +140,23 @@ export async function submitReport(
       err && typeof err === "object" && "code" in err
         ? String((err as { code?: string }).code)
         : "";
+    const message = err instanceof Error ? err.message : "";
+
     if (code.includes("permission-denied")) {
       throw new Error(
         "Insufficient permission. Deploy the updated firestore.rules in Firebase Console (Firestore → Rules).",
       );
     }
+
+    if (
+      code.includes("storage/") ||
+      message.toLowerCase().includes("firebase storage")
+    ) {
+      throw new Error(
+        "Photo upload failed because Firebase Storage is not set up yet. In Firebase Console open Storage → Get started, publish storage.rules, then try again — or clear the photo and submit without one.",
+      );
+    }
+
     throw err instanceof Error ? err : new Error("Could not submit report.");
   }
 }

@@ -26,8 +26,10 @@ Open **http://localhost:3000** (not firebase.json). The login screen shows which
 1. Enable **Authentication → Sign-in method → Email/Password**.
 2. Create two users under **Authentication → Users** (operator + admin) with the passwords you chose.
 3. Set app secrets: `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `ADMIN_EMAIL` (exact admin user email).
-4. Deploy `firestore.rules` and `storage.rules`.
-5. In Firestore, create document `config/settings` with field `adminEmails` as an array containing the same address as `ADMIN_EMAIL` (example: `["admin@your-domain.com"]`).
+4. **Storage → Get started** (required for photo uploads). A 404 on upload means Storage was never enabled.
+5. Deploy `firestore.rules` and `storage.rules`.
+6. In Firestore, create document `config/settings` with field `adminEmails` as an array containing the same address as `ADMIN_EMAIL` (example: `["admin@nylene.com"]`).
+7. In `.env.local`, set `FIREBASE_STORAGE_BUCKET` to the bucket shown in Storage settings (often `your-project.appspot.com`).
 
 ## Scripts
 
