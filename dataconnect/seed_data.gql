@@ -1,0 +1,25 @@
+mutation SeedDatabase @transaction {
+  user_insertMany(data: [
+    { fullName: "Alice Johnson", email: "alice@example.com", role: "Manager", department: "Operations" },
+    { fullName: "Bob Smith", email: "bob@example.com", role: "Technician", department: "Maintenance" },
+    { fullName: "Charlie Davis", email: "charlie@example.com", role: "Admin", department: "IT" }
+  ])
+  category_insertMany(data: [
+    { name: "Safety", severityLevel: 3, description: "Workplace safety incidents" },
+    { name: "Hardware", severityLevel: 2, description: "Equipment failure" },
+    { name: "Software", severityLevel: 1, description: "Application bugs" }
+  ])
+  location_insertMany(data: [
+    { name: "Main Office", address: "123 Tech Park" },
+    { name: "Warehouse B", address: "456 Industrial Way" },
+    { name: "Server Room", address: "789 Data Center" }
+  ])
+  report_insertMany(data: [
+    { title: "Fire Alarm Test", description: "Periodic testing", status: "Open", priority: "Low", createdAt: "2023-10-27T10:00:00Z", reporter: { id: "00000000-0000-0000-0000-000000000001" }, location: { id: "00000000-0000-0000-0000-000000000001" } },
+    { title: "Server Overheat", description: "Cooling system failed", status: "Urgent", priority: "High", createdAt: "2023-10-27T11:00:00Z", reporter: { id: "00000000-0000-0000-0000-000000000002" }, location: { id: "00000000-0000-0000-0000-000000000003" } }
+  ])
+  comment_insertMany(data: [
+    { text: "Safety protocol followed.", createdAt: "2023-10-27T10:05:00Z", report: { id: "00000000-0000-0000-0000-000000000001" }, author: { id: "00000000-0000-0000-0000-000000000001" } },
+    { text: "Maintenance team notified.", createdAt: "2023-10-27T11:15:00Z", report: { id: "00000000-0000-0000-0000-000000000002" }, author: { id: "00000000-0000-0000-0000-000000000002" } }
+  ])
+}
